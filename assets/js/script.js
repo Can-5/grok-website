@@ -5,6 +5,32 @@
 (function () {
   "use strict";
 
+  // ---------- Theme Toggle ----------
+  const themeToggle = document.getElementById("themeToggle");
+  const html = document.documentElement;
+
+  // Load saved theme or default to light
+  const savedTheme = localStorage.getItem("grok-theme");
+  if (savedTheme === "dark") {
+    html.classList.remove("theme-light");
+    html.classList.add("theme-dark");
+  }
+
+  if (themeToggle) {
+    themeToggle.addEventListener("click", () => {
+      const isDark = html.classList.contains("theme-dark");
+      if (isDark) {
+        html.classList.remove("theme-dark");
+        html.classList.add("theme-light");
+        localStorage.setItem("grok-theme", "light");
+      } else {
+        html.classList.remove("theme-light");
+        html.classList.add("theme-dark");
+        localStorage.setItem("grok-theme", "dark");
+      }
+    });
+  }
+
   // ---------- Mobile Menu ----------
   const navToggle = document.getElementById("navToggle");
   const navLinks = document.getElementById("navLinks");
@@ -16,7 +42,6 @@
       navToggle.setAttribute("aria-expanded", !isOpen);
     });
 
-    // Close menu when clicking a link
     navLinks.querySelectorAll("a").forEach((link) => {
       link.addEventListener("click", () => {
         navLinks.classList.remove("active");
@@ -27,18 +52,12 @@
 
   // ---------- Navbar Scroll Effect ----------
   const navbar = document.getElementById("navbar");
-  let lastScrollY = window.scrollY;
-
   window.addEventListener("scroll", () => {
-    const currentScrollY = window.scrollY;
-
-    if (currentScrollY > 50) {
+    if (window.scrollY > 50) {
       navbar.classList.add("scrolled");
     } else {
       navbar.classList.remove("scrolled");
     }
-
-    lastScrollY = currentScrollY;
   });
 
   // ---------- Smooth Scroll for Anchor Links ----------
@@ -46,7 +65,6 @@
     anchor.addEventListener("click", function (e) {
       const targetId = this.getAttribute("href");
       if (targetId === "#") return;
-
       const target = document.querySelector(targetId);
       if (target) {
         e.preventDefault();
@@ -61,12 +79,10 @@
 
   function highlightNav() {
     const scrollPos = window.scrollY + 120;
-
     sections.forEach((section) => {
       const top = section.offsetTop;
       const bottom = top + section.offsetHeight;
       const id = section.getAttribute("id");
-
       if (scrollPos >= top && scrollPos < bottom) {
         navItems.forEach((item) => {
           item.classList.remove("active");
@@ -80,6 +96,18 @@
 
   window.addEventListener("scroll", highlightNav);
   window.addEventListener("load", highlightNav);
+
+  // ---------- FAQ Accordion ----------
+  document.querySelectorAll(".faq-question").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const isOpen = btn.getAttribute("aria-expanded") === "true";
+      btn.setAttribute("aria-expanded", !isOpen);
+      const answer = btn.nextElementSibling;
+      if (answer) {
+        answer.hidden = isOpen;
+      }
+    });
+  });
 
   // ---------- Console Easter Egg ----------
   console.log(
